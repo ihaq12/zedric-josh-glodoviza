@@ -198,6 +198,18 @@
     .outcomes li { padding-left: 24px; position: relative; font-size: 0.95rem; }
     .outcomes li::before { content: ""; position: absolute; left: 2px; top: 0.5em; width: 10px; height: 6px; border-left: 2.5px solid var(--teal); border-bottom: 2.5px solid var(--teal); transform: rotate(-45deg); }
 
+
+    /* More projects (secondary) */
+    .more { padding: 0 0 72px; }
+    .more-box { border-top: 1px solid var(--rule); padding-top: 32px; display: grid; grid-template-columns: 220px 1fr; gap: 36px; }
+    .more-box h2 { font-size: 1.15rem; letter-spacing: -0.02em; font-weight: 800; margin-bottom: 6px; }
+    .more-box .side-note { font-size: 0.88rem; color: var(--ink-faint); }
+    .more-item h3 { font-size: 1.05rem; letter-spacing: -0.015em; margin-bottom: 4px; }
+    .more-item p { font-size: 0.92rem; color: var(--ink-soft); max-width: 44em; margin-bottom: 12px; }
+    .more-links { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.9rem; font-weight: 600; }
+    .more-links a { color: var(--teal); text-decoration: underline; text-underline-offset: 3px; }
+    .more-links a:hover { color: var(--teal-dark); }
+
     /* Workflow */
     .steps { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; position: relative; counter-reset: step; }
     .steps::before { content: ""; position: absolute; top: 17px; left: 17px; right: 17px; height: 2px; background: var(--ink); }
@@ -233,7 +245,7 @@
       .contact { padding: 40px 28px; }
       .principles, .steps { grid-template-columns: repeat(2, 1fr); }
       .steps::before { display: none; }
-      .project { grid-template-columns: 1fr; gap: 14px; }
+      .project, .more-box { grid-template-columns: 1fr; gap: 14px; }
     }
     @media (max-width: 680px) {
       .main-nav { display: none; }
@@ -456,6 +468,26 @@
               <li>Solve realistic, multi-step applied scenarios instead of memorizing definitions, and pinpoint weak domains early through plain-English rationales.</li>
               <li>Complete each module on a predictable schedule, with explicit checkpoints for what "exam-ready" looks like.</li>
             </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MORE PROJECTS -->
+    <section id="more" class="more">
+      <div class="wrap">
+        <div class="more-box">
+          <div>
+            <h2>More projects</h2>
+            <p class="side-note">Smaller builds beyond the main samples.</p>
+          </div>
+          <div class="more-item">
+            <h3>StudyForge: interactive A&amp;P study lab</h3>
+            <p>A self-contained, offline HTML study lab built around Chapter 0 of an Anatomy &amp; Physiology course. It has 6 interactive sections covering 5 metacognitive strategies and 17 visual-grammar symbols, with recall blur, a high-yield cram mode, flashcards, quizzes, progress tracking with JSON export, a print view, and dark mode.</p>
+            <div class="more-links">
+              <a href="https://drive.google.com/file/d/1VDiYSxAq_Y38vQSP_Wp4kpMguTZ8DLiB/view" target="_blank" rel="noopener">View the HTML lab</a>
+              <a href="https://drive.google.com/drive/folders/1ZqMyPxFTczSI2Q-yS2hJUlylWsT5omBD" target="_blank" rel="noopener">Browse the Other Projects folder</a>
+            </div>
           </div>
         </div>
       </div>
