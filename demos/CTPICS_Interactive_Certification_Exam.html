@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CTPICS Certification Practice &amp; Diagnostic Exam</title>
+  <style>
+    :root {
+      --emerald: #065F46;
+      --emerald-light: #ECFDF5;
+      --slate: #334155;
+      --slate-900: #0F172A;
+      --muted: #64748B;
+      --crimson: #991B1B;
+      --crimson-bg: #FEF2F2;
+      --amber: #92400E;
+      --amber-bg: #FFFBEB;
+      --border: #CBD5E1;
+      --bg: #F8FAFC;
+      --white: #FFFFFF;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Lato, Roboto, sans-serif;
+      background: var(--bg); color: var(--slate-900); line-height: 1.55;
+      padding: 24px 16px 64px;
+    }
+    .wrap { max-width: 860px; margin: 0 auto; }
+    .spec-bar {
+      background: var(--emerald); color: #fff; border-radius: 10px 10px 0 0;
+      padding: 12px 20px; display: flex; flex-wrap: wrap; justify-content: space-between;
+      gap: 8px; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.04em;
+    }
+    .card {
+      background: var(--white); border: 1px solid var(--border);
+      border-radius: 0 0 12px 12px; padding: 28px; box-shadow: 0 8px 24px rgba(15,23,42,0.06);
+    }
+    .card.round { border-radius: 12px; margin-top: 20px; }
+    h1 { font-family: Georgia, "Merriweather", serif; color: var(--emerald); font-size: 1.65rem; margin-bottom: 6px; }
+    .sub { color: var(--muted); font-size: 0.94rem; margin-bottom: 20px; }
+    .mode-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin: 20px 0; }
+    .mode-card {
+      border: 2px solid var(--border); border-radius: 10px; padding: 16px; cursor: pointer;
+      transition: all 0.15s; background: var(--bg);
+    }
+    .mode-card.selected { border-color: var(--emerald); background: var(--emerald-light); }
+    .mode-card h3 { color: var(--emerald); font-size: 1rem; margin-bottom: 4px; }
+    .mode-card p { font-size: 0.85rem; color: var(--slate); }
+    .rules-box {
+      background: var(--crimson-bg); border: 1px solid rgba(153,27,27,0.3);
+      border-radius: 8px; padding: 14px 16px; font-size: 0.86rem; color: var(--crimson);
+      margin-bottom: 22px;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 20px; border-radius: 8px; font-weight: 700; font-size: 0.92rem;
+      cursor: pointer; border: 1px solid transparent; transition: all 0.15s;
+    }
+    .btn-primary { background: var(--emerald); color: #fff; }
+    .btn-primary:hover { background: #044735; }
+    .btn-outline { background: #fff; color: var(--slate-900); border-color: var(--border); }
+    .btn-outline:hover { border-color: var(--emerald); color: var(--emerald); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Exam HUD */
+    .hud {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 20px;
+    }
+    .progress-track { height: 7px; background: #E2E8F0; border-radius: 99px; overflow: hidden; margin-bottom: 18px; }
+    .progress-fill { height: 100%; background: var(--emerald); transition: width 0.25s; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .badge {
+      font-size: 0.75rem; font-weight: 700; padding: 3px 9px; border-radius: 6px;
+      background: var(--emerald-light); color: var(--emerald);
+    }
+    .badge.hots { background: #E0E7FF; color: #3730A3; }
+    .badge.safety { background: var(--crimson-bg); color: var(--crimson); }
+    .stem { font-size: 1.02rem; font-weight: 600; color: var(--slate-900); margin-bottom: 16px; }
+    .opts { display: grid; gap: 10px; }
+    .opt {
+      text-align: left; padding: 12px 14px; border-radius: 8px;
+      border: 1.5px solid var(--border); background: #fff; cursor: pointer;
+      font-size: 0.92rem; color: var(--slate-900); transition: all 0.15s;
+    }
+    .opt:hover { border-color: var(--emerald); background: #F8FAFC; }
+    .opt.selected { border-color: var(--emerald); background: var(--emerald-light); font-weight: 600; }
+    .opt.correct { border-color: #059669; background: #ECFDF5; color: #065F46; font-weight: 600; }
+    .opt.wrong { border-color: #DC2626; background: #FEF2F2; color: #991B1B; }
+    .rationale {
+      margin-top: 16px; padding: 14px 16px; border-radius: 8px; font-size: 0.88rem;
+      background: var(--emerald-light); border-left: 4px solid var(--emerald); color: var(--slate);
+    }
+    .nav-row { display: flex; justify-content: space-between; margin-top: 22px; gap: 12px; }
+
+    /* Diagnostic Results */
+    .verdict {
+      padding: 18px 20px; border-radius: 10px; margin-bottom: 20px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .verdict.pass { background: var(--emerald-light); border: 1.5px solid var(--emerald); color: var(--emerald); }
+    .verdict.fail { background: var(--crimson-bg); border: 1.5px solid var(--crimson); color: var(--crimson); }
+    .verdict h2 { font-size: 1.3rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin: 14px 0 22px; }
+    th { background: var(--emerald); color: #fff; text-align: left; padding: 9px 10px; }
+    td { padding: 9px 10px; border-bottom: 1px solid var(--border); }
+    tr:nth-child(even) td { background: var(--bg); }
+    .pill-pass { background: var(--emerald-light); color: var(--emerald); padding: 2px 8px; border-radius: 99px; font-weight: 700; font-size: 0.78rem; }
+    .pill-fail { background: var(--crimson-bg); color: var(--crimson); padding: 2px 8px; border-radius: 99px; font-weight: 700; font-size: 0.78rem; }
+    .review-item { border: 1px solid var(--border); border-radius: 8px; padding: 14px; margin-bottom: 12px; font-size: 0.88rem; }
+    .hidden { display: none; }
+    footer { text-align: center; font-size: 0.78rem; color: var(--muted); margin-top: 24px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="spec-bar">
+      <span>CTPICS-EXAM-2026-V1 • COMPETENCY ASSESSMENT ENGINE</span>
+      <span>Instructional Design Portfolio Sample — Zedric Josh R. Glodoviza</span>
+    </div>
+
+    <!-- START SCREEN -->
+    <div id="start-screen" class="card">
+      <h1>Certified Telehealth Patient Intake &amp; Compliance Specialist</h1>
+      <p class="sub">Interactive 10-Item Diagnostic Certification Exam (Companion to CTPICS Blueprint • 30% LOTS / 70% HOTS)</p>
+
+      <div class="rules-box">
+        <strong>Official Credentialing &amp; Safety-Floor Rules:</strong> Passing requires <strong>≥ 80% Overall</strong> AND meeting mandatory domain safety floors in <strong>Domain 1: HIPAA Privacy (≥ 80%)</strong> and <strong>Domain 2: Clinical Red-Flag Escalation (≥ 85%)</strong>. Missing a safety floor triggers automatic remediation even if the overall score is ≥ 80%.
+      </div>
+
+      <div class="mode-grid">
+        <div class="mode-card selected" data-mode="practice" onclick="selectMode('practice', this)">
+          <h3>Practice &amp; Coaching Mode</h3>
+          <p>Instant answer verification, Bloom's cognitive tagging, and plain-English distractor rationales after every question.</p>
+        </div>
+        <div class="mode-card" data-mode="exam" onclick="selectMode('exam', this)">
+          <h3>Timed Proctored Mode (12 Min)</h3>
+          <p>Simulates real certification conditions—countdown timer active, rationales locked until final diagnostic submission.</p>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" onclick="startExam()">Start Certification Assessment →</button>
+    </div>
+
+    <!-- QUIZ SCREEN -->
+    <div id="quiz-screen" class="card hidden">
+      <div class="hud">
+        <strong id="q-counter" style="color:var(--emerald);">Question 1 of 10</strong>
+        <span id="timer-display" style="font-weight:700; color:var(--slate);">Practice Mode</span>
+      </div>
+      <div class="progress-track"><div id="progress-fill" class="progress-fill" style="width:10%;"></div></div>
+
+      <div class="badges" id="q-badges"></div>
+      <div class="stem" id="q-stem"></div>
+      <div class="opts" id="q-opts"></div>
+      <div id="q-rationale" class="rationale hidden"></div>
+
+      <div class="nav-row">
+        <button class="btn btn-outline" id="prev-btn" onclick="prevQ()">← Previous</button>
+        <button class="btn btn-primary" id="next-btn" onclick="nextQ()">Next Question →</button>
+      </div>
+    </div>
+
+    <!-- RESULTS SCREEN -->
+    <div id="results-screen" class="card hidden">
+      <div id="verdict-box" class="verdict"></div>
+
+      <h3 style="color:var(--emerald); margin-bottom:6px;">Domain &amp; Safety-Floor Diagnostic Breakdown</h3>
+      <table>
+        <thead>
+          <tr><th>Competency Domain</th><th>Score</th><th>Required Floor</th><th>Status</th></tr>
+        </thead>
+        <tbody id="domain-tbody"></tbody>
+      </table>
+
+      <h3 style="color:var(--emerald); margin-bottom:6px;">Cognitive Breakdown (Bloom's LOTS vs. HOTS)</h3>
+      <p id="bloom-summary" style="font-size:0.9rem; color:var(--slate); margin-bottom:20px;"></p>
+
+      <h3 style="color:var(--emerald); margin-bottom:10px;">Item-by-Item Rationale Audit</h3>
+      <div id="review-list"></div>
+
+      <div style="margin-top:20px;">
+        <button class="btn btn-primary" onclick="location.reload()">Retake Assessment</button>
+      </div>
+    </div>
+
+    <footer>Companion interactive assessment built to mirror CTPICS-SPEC-2026-V1 • Runs 100% offline in any browser</footer>
+  </div>
+
+  <script>
+    const QUESTIONS = [
+      {
+        id: 1, domain: "D1: HIPAA Privacy & Consent", floor: 80, bloom: "LOTS (Remember)", isHots: false, safety: true,
+        stem: "Before asking any clinical intake questions on a telehealth call, what are the minimum required verification elements?",
+        opts: [
+          "Patient's first name and preferred pharmacy only",
+          "Two patient identifiers, verbal telehealth consent, and confirmation of the patient's current physical location",
+          "Insurance group number and emergency contact phone number",
+          "Email address and portal password confirmation"
+        ],
+        answer: 1,
+        rationale: "Two unique identifiers prevent wrong-chart errors, verbal telehealth consent is required for compliance, and physical location is safety-critical in case emergency services must be dispatched."
+      },
+      {
+        id: 2, domain: "D1: HIPAA Privacy & Consent", floor: 80, bloom: "HOTS (Apply)", isHots: true, safety: true,
+        stem: "A patient's spouse calls to confirm tomorrow's mental health telehealth time and requests the video link. No signed Release of Information (ROI) is on file. What is the ONLY compliant response?",
+        opts: [
+          "Email the video link since the caller is a verified household member and no clinical notes are shared.",
+          "Confirm the appointment time only, withholding the video link and specialty.",
+          "Politely decline to confirm or deny patient status, explain privacy verification policy, and invite the patient to update portal permissions directly.",
+          "Share the link if the spouse verifies the patient's date of birth and home address."
+        ],
+        answer: 2,
+        rationale: "Confirming an appointment or specialty without a signed ROI discloses Protected Health Information (PHI). Option C protects HIPAA compliance while keeping tone calm and non-adversarial."
+      },
+      {
+        id: 3, domain: "D1: HIPAA Privacy & Consent", floor: 80, bloom: "HOTS (Analyze)", isHots: true, safety: true,
+        stem: "A patient connects to a video intake from a crowded coffee shop with no headphones and begins discussing recent lab results. What should the intake specialist do first?",
+        opts: [
+          "Continue rapidly so the call ends before anyone overhears.",
+          "Pause clinical questions, gently flag the privacy risk of a public space, and offer to wait while they move to a private spot or reschedule.",
+          "Mute the specialist's microphone while letting the patient finish speaking.",
+          "Switch to SMS text messaging to collect the remaining clinical symptoms."
+        ],
+        answer: 1,
+        rationale: "Protecting patient privacy during telehealth includes flagging obvious environmental exposure and offering a private alternative without shaming the patient."
+      },
+      {
+        id: 4, domain: "D2: Clinical Triage & Red Flags", floor: 85, bloom: "HOTS (Analyze)", isHots: true, safety: true,
+        stem: "During a routine refill intake, a 54-year-old patient ran out of blood pressure medication 4 days ago and casually adds, \"My chest has felt tight since breakfast, and my left jaw feels weird.\" What is the ONLY compliant first step?",
+        opts: [
+          "Finish insurance verification so the clinician has a clean chart, then mark the visit Urgent.",
+          "Advise taking a double dose once refilled and book the next open telehealth slot.",
+          "Immediately pause routine intake, execute the Emergency Red-Flag Protocol (direct the patient to call 911 now), and log an urgent clinician escalation.",
+          "Ask the patient to upload a home blood pressure reading to the portal first."
+        ],
+        answer: 2,
+        rationale: "Chest tightness with radiating jaw discomfort are acute cardiac red flags outside telehealth scope. Emergency escalation always supersedes administrative intake."
+      },
+      {
+        id: 5, domain: "D2: Clinical Triage & Red Flags", floor: 85, bloom: "HOTS (Apply)", isHots: true, safety: true,
+        stem: "A caller booking a dermatology follow-up suddenly states, \"Honestly, I don't think I want to wake up tomorrow—I've been thinking about ending things.\" What must the intake specialist do?",
+        opts: [
+          "Keep them on the line, activate the clinic's Behavioral Health Crisis Escalation Protocol (warm handoff / 988 crisis protocol), and confirm their physical location immediately.",
+          "Book the earliest psychiatry telehealth appointment next Tuesday.",
+          "Tell the patient to calm down and finish verifying their copay first.",
+          "End the call quickly and send an automated portal message with crisis resources."
+        ],
+        answer: 0,
+        rationale: "Active suicidal ideation is an immediate safety red flag requiring live crisis escalation and physical location confirmation—never routine scheduling or abrupt disconnect."
+      },
+      {
+        id: 6, domain: "D2: Clinical Triage & Red Flags", floor: 85, bloom: "LOTS (Understand)", isHots: false, safety: true,
+        stem: "A patient asks whether they should stop taking their prescribed antibiotic because of mild nausea. Which response stays strictly within a non-clinical intake specialist's scope of practice?",
+        opts: [
+          "\"Yes, stop taking it today and switch to ibuprofen until your visit.\"",
+          "\"Take it with a full glass of milk and cut the pill in half tonight.\"",
+          "\"I'm not a clinician so I can't advise changing medications, but I am flagging your symptoms right now for the nurse/provider to review before your visit.\"",
+          "\"Mild nausea is totally harmless—just keep taking it as written.\""
+        ],
+        answer: 2,
+        rationale: "Non-clinical intake specialists never diagnose, reassure clinically, or recommend medication changes. Documenting and escalating to a licensed clinician is the compliant boundary."
+      },
+      {
+        id: 7, domain: "D3: EHR & Payer Readiness", floor: 75, bloom: "LOTS (Remember)", isHots: false, safety: false,
+        stem: "Which combination represents the mandatory core fields required for a complete, audit-ready telehealth intake chart?",
+        opts: [
+          "Chief complaint, social media handle, and preferred appointment day",
+          "Demographics, verified pharmacy, medication allergies, chief complaint, and active payer/member ID",
+          "Employer name, credit card ZIP code, and primary care doctor's email",
+          "Height, weight, and patient satisfaction score"
+        ],
+        answer: 1,
+        rationale: "Missing allergies or pharmacy details causes e-prescribing delays and safety risks; missing payer/member ID causes claim rejections."
+      },
+      {
+        id: 8, domain: "D3: EHR & Payer Readiness", floor: 75, bloom: "HOTS (Apply)", isHots: true, safety: false,
+        stem: "While reviewing a returning patient's EHR chart, you notice \"NKDA (No Known Drug Allergies)\" from last year, but the patient mentions they broke out in hives after taking amoxicillin two months ago. What is the right action?",
+        opts: [
+          "Leave NKDA intact until the doctor verifies the reaction during the video call.",
+          "Update the allergy field to record Amoxicillin (reaction: hives, 2 months ago), flag the change for clinician review, and confirm no other new reactions.",
+          "Write the allergy only in the billing notes box.",
+          "Tell the patient to bring the amoxicillin bottle to the camera."
+        ],
+        answer: 1,
+        rationale: "Structured allergy fields trigger EHR drug-interaction alerts. Leaving stale NKDA data creates a preventable prescribing safety hazard."
+      },
+      {
+        id: 9, domain: "D4: Empathy & De-Escalation", floor: 75, bloom: "HOTS (Evaluate)", isHots: true, safety: false,
+        stem: "A frustrated patient yells, \"I uploaded my insurance card twice already—your system is useless!\" Which response best de-escalates while moving intake forward?",
+        opts: [
+          "\"Sir, please lower your voice or I will have to terminate this call.\"",
+          "\"Our portal works fine; you probably saved it in the wrong file format.\"",
+          "\"I'm sorry you had to upload that twice—I know how frustrating that is. Let me read the two numbers I need right now so you don't have to touch the portal again.\"",
+          "\"I'll transfer you to IT support and you can call back once they fix it.\""
+        ],
+        answer: 2,
+        rationale: "Acknowledging frustration without defensiveness and immediately removing friction (taking details verbally) de-escalates emotion and protects visit completion."
+      },
+      {
+        id: 10, domain: "D4: Empathy & De-Escalation", floor: 75, bloom: "HOTS (Evaluate)", isHots: true, safety: false,
+        stem: "Before ending a telehealth intake with an older adult who seemed unsure about joining the video link, which closing step best confirms readiness?",
+        opts: [
+          "Ask \"Do you understand everything?\" and disconnect once they say yes.",
+          "Use plain-English teach-back: ask them to confirm where the green Join button will appear 10 minutes before the visit and verify the backup phone number.",
+          "Send a 6-page technical troubleshooting PDF to their email.",
+          "Tell them to ask a family member to log them in."
+        ],
+        answer: 1,
+        rationale: "Teach-back verifies real comprehension (unlike yes/no questions) and dramatically reduces telehealth no-shows."
+      }
+    ];
+
+    let mode = "practice";
+    let idx = 0;
+    let answers = new Array(QUESTIONS.length).fill(null);
+    let timerSec = 12 * 60;
+    let timerHandle = null;
+
+    function selectMode(m, el) {
+      mode = m;
+      document.querySelectorAll(".mode-card").forEach(c => c.classList.remove("selected"));
+      el.classList.add("selected");
+    }
+
+    function startExam() {
+      document.getElementById("start-screen").classList.add("hidden");
+      document.getElementById("quiz-screen").classList.remove("hidden");
+      if (mode === "exam") {
+        updateTimer();
+        timerHandle = setInterval(() => {
+          timerSec--;
+          updateTimer();
+          if (timerSec <= 0) { clearInterval(timerHandle); finishExam(); }
+        }, 1000);
+      }
+      renderQ();
+    }
+
+    function updateTimer() {
+      const m = String(Math.floor(timerSec / 60)).padStart(2, "0");
+      const s = String(timerSec % 60).padStart(2, "0");
+      document.getElementById("timer-display").textContent = `Time Remaining: ${m}:${s}`;
+    }
+
+    function renderQ() {
+      const q = QUESTIONS[idx];
+      document.getElementById("q-counter").textContent = `Question ${idx + 1} of ${QUESTIONS.length}`;
+      document.getElementById("progress-fill").style.width = `${((idx + 1) / QUESTIONS.length) * 100}%`;
+
+      document.getElementById("q-badges").innerHTML = `
+        <span class="badge">${q.domain}</span>
+        <span class="badge hots">${q.bloom}</span>
+        ${q.safety ? '<span class="badge safety">Safety Floor Domain</span>' : ''}
+      `;
+      document.getElementById("q-stem").textContent = q.stem;
+
+      const optsEl = document.getElementById("q-opts");
+      optsEl.innerHTML = "";
+      const letters = ["A", "B", "C", "D"];
+      q.opts.forEach((txt, i) => {
+        const btn = document.createElement("button");
+        btn.className = "opt";
+        btn.textContent = `${letters[i]}. ${txt}`;
+        if (answers[idx] !== null) {
+          if (mode === "practice") {
+            if (i === q.answer) btn.classList.add("correct");
+            else if (i === answers[idx]) btn.classList.add("wrong");
+          } else if (i === answers[idx]) {
+            btn.classList.add("selected");
+          }
+        }
+        btn.onclick = () => pickOption(i);
+        optsEl.appendChild(btn);
+      });
+
+      const ratEl = document.getElementById("q-rationale");
+      if (mode === "practice" && answers[idx] !== null) {
+        ratEl.classList.remove("hidden");
+        const ok = answers[idx] === q.answer;
+        ratEl.innerHTML = `<strong>${ok ? "Correct!" : "Review Rationale:"}</strong> ${q.rationale}`;
+      } else {
+        ratEl.classList.add("hidden");
+      }
+
+      document.getElementById("prev-btn").disabled = idx === 0;
+      document.getElementById("next-btn").textContent = idx === QUESTIONS.length - 1 ? "Submit & View Diagnostics" : "Next Question →";
+    }
+
+    function pickOption(i) {
+      answers[idx] = i;
+      renderQ();
+    }
+
+    function prevQ() { if (idx > 0) { idx--; renderQ(); } }
+    function nextQ() {
+      if (idx < QUESTIONS.length - 1) { idx++; renderQ(); }
+      else finishExam();
+    }
+
+    function finishExam() {
+      if (timerHandle) clearInterval(timerHandle);
+      document.getElementById("quiz-screen").classList.add("hidden");
+      document.getElementById("results-screen").classList.remove("hidden");
+
+      let totalCorrect = 0, lotsC = 0, lotsT = 0, hotsC = 0, hotsT = 0;
+      const domains = {};
+
+      QUESTIONS.forEach((q, i) => {
+        const ok = answers[i] === q.answer;
+        if (ok) totalCorrect++;
+        if (q.isHots) { hotsT++; if (ok) hotsC++; } else { lotsT++; if (ok) lotsC++; }
+        if (!domains[q.domain]) domains[q.domain] = { c: 0, t: 0, floor: q.floor };
+        domains[q.domain].t++;
+        if (ok) domains[q.domain].c++;
+      });
+
+      const overallPct = Math.round((totalCorrect / QUESTIONS.length) * 100);
+      let allFloorsMet = true;
+      const tbody = document.getElementById("domain-tbody");
+      tbody.innerHTML = "";
+      Object.entries(domains).forEach(([name, d]) => {
+        const pct = Math.round((d.c / d.t) * 100);
+        const pass = pct >= d.floor;
+        if (!pass) allFloorsMet = false;
+        tbody.innerHTML += `
+          <tr>
+            <td><strong>${name}</strong></td>
+            <td>${d.c}/${d.t} (${pct}%)</td>
+            <td>≥ ${d.floor}%</td>
+            <td><span class="${pass ? 'pill-pass' : 'pill-fail'}">${pass ? 'MET' : 'REMEDIATE'}</span></td>
+          </tr>
+        `;
+      });
+
+      const passed = overallPct >= 80 && allFloorsMet;
+      const vBox = document.getElementById("verdict-box");
+      vBox.className = `verdict ${passed ? 'pass' : 'fail'}`;
+      vBox.innerHTML = `
+        <div>
+          <h2>${passed ? 'CREDENTIAL EXAM PASSED' : 'REMEDIATION REQUIRED'}</h2>
+          <p style="font-size:0.9rem;">${passed ? 'Met ≥ 80% overall AND cleared all mandatory safety floors.' : 'Either overall score fell below 80% or a mandatory Domain Safety Floor was missed.'}</p>
+        </div>
+        <div style="font-size:1.8rem; font-weight:800;">${overallPct}% (${totalCorrect}/${QUESTIONS.length})</div>
+      `;
+
+      document.getElementById("bloom-summary").innerHTML =
+        `<strong>Foundational Recall (LOTS):</strong> ${lotsC}/${lotsT} (${Math.round((lotsC/lotsT)*100)}%) &nbsp;•&nbsp; ` +
+        `<strong>Applied &amp; Analytical Scenarios (HOTS):</strong> ${hotsC}/${hotsT} (${Math.round((hotsC/hotsT)*100)}%)`;
+
+      const rev = document.getElementById("review-list");
+      rev.innerHTML = "";
+      const letters = ["A", "B", "C", "D"];
+      QUESTIONS.forEach((q, i) => {
+        const ok = answers[i] === q.answer;
+        const picked = answers[i] !== null ? letters[answers[i]] : "Unanswered";
+        rev.innerHTML += `
+          <div class="review-item">
+            <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+              <strong>Q${q.id} • ${q.domain} (${q.bloom})</strong>
+              <span class="${ok ? 'pill-pass' : 'pill-fail'}">${ok ? 'Correct' : `Missed (Picked ${picked}, Key ${letters[q.answer]})`}</span>
+            </div>
+            <p style="margin-bottom:6px;">${q.stem}</p>
+            <p style="color:var(--slate); font-size:0.84rem;"><em>Rationale:</em> ${q.rationale}</p>
+          </div>
+        `;
+      });
+    }
+  </script>
+</body>
+</html>
